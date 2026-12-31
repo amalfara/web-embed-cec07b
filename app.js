@@ -428,6 +428,7 @@ function wire() {
   $('sug').onpointerdown = e => { const l = e.target.closest('li[data-i]'); if (l) { e.preventDefault(); choose(+l.dataset.i); } }; $('q').onblur = () => setTimeout(() => showSug([]), 150);
   lab.onclick = e => { const v = e.target.closest('.area')?.dataset.go; if (v) { $('area').value = v; setArea(v); } };
   $('zin').onclick = () => zoom(.62); $('zout').onclick = () => zoom(1.6); $('north').onclick = () => { const d = cam.position.distanceTo(ctl.target); flyTo(ctl.target.x, -ctl.target.z, d, 0, ctl.getPolarAngle() / rad); };
+  const listOpen = v => { $('lb').hidden = !v; $('lt').setAttribute('aria-expanded', String(v)); }; $('lt').onclick = () => listOpen($('lb').hidden); listOpen(innerWidth <= 700);
   $('grab').onclick = () => { const s = $('panel').classList.toggle('shut'); $('grab').setAttribute('aria-expanded', String(!s)); resize(); };
   $('udir').innerHTML = dirOpts(135); $('udir').onchange = e => { const u = st.unit; u.face = +e.target.value; u.yaw = u.face * rad; u.pitch = -.05; placeUnit(u); unitText(); }; $('ufl').oninput = e => { st.unit.floor = +e.target.value; placeUnit(st.unit); unitText(); }; $('uexit').onclick = exitUnit; addEventListener('keydown', e => { if (e.key === 'Escape' && st.unit) exitUnit(); });
   // canvas: click a project, or drag to look around in the unit view
@@ -451,7 +452,7 @@ function pickAt(x, y) { // nearest project under the pointer, unless an existing
 
 // ---------------------------------------------------------------- loop: draws only when something changed
 let lastT = 0, moveT = 0; const lastC = new THREE.Vector3(), lastG = new THREE.Vector3();
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; const pad = !phone && w > 700 ? 182 : 0; if (pad) cam.setViewOffset(w, h, st.unit ? 0 : -pad, 0, w, h); else if (!st.unit && w <= 700) cam.setViewOffset(w, h, 0, h * ($('panel').classList.contains('shut') ? .08 : .34), w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; const pad = !phone && w > 700 ? 148 : 0; if (pad) cam.setViewOffset(w, h, st.unit ? 0 : -pad, st.unit ? 0 : 50, w, h); else if (!st.unit && w <= 700) cam.setViewOffset(w, h, 0, h * ($('panel').classList.contains('shut') ? .14 : .34), w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
 function frame(t) {
   requestAnimationFrame(frame); if (!!resize.u !== !!st.unit) resize();
   if (fly) { const k = Math.min(1, (t - fly.t) / fly.ms), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; cam.position.lerpVectors(fly.c, fly.C1, Math.max(0, e)); ctl.target.lerpVectors(fly.g, fly.T1, Math.max(0, e)); if (k >= 1) fly = null; }
