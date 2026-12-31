@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toronto Development Map</title>
+<meta name="claude:search" content="Interactive 3D map of Toronto showing buildings with permits issued, approved and under review. Search an address to see projects within 500 metres, pick a floor and direction to see the view today and with new buildings, and move the sun by season and time of day.">
+<meta name="description" content="See new buildings permitted, approved or under review in Toronto in 3D, how they could change the view from a unit, and how the sun and shadows fall by season and time of day.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body>
+<div id="map"><canvas id="gl" aria-label="3D map of Toronto buildings" tabindex="0"></canvas><div id="labels" aria-hidden="true"></div>
+<div id="loading" role="status">Loading the city...</div></div>
+
+<aside id="panel" aria-label="Map controls">
+ <button id="grab" aria-expanded="true" aria-controls="body"><span class="bar"></span><span class="sr">Show or hide the controls</span></button>
+ <header><h1>Toronto Development Map</h1><p id="upd"></p></header>
+ <div id="body">
+  <div class="search"><label class="sr" for="q">Search an address</label>
+   <input id="q" type="search" placeholder="Search a Toronto address" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul id="sug" role="listbox" hidden></ul></div>
+  <div class="seg two" id="when" role="group" aria-label="Show the city"><button data-v="0">Today</button><button data-v="1">With new buildings</button></div>
+  <fieldset id="stat"><legend class="sr">Project status</legend></fieldset>
+  <label class="fld" for="area"><span>Area</span><select id="area"></select></label>
+  <details id="sunbox" open><summary>Sun and shadows <output id="tm"></output></summary>
+   <div class="seg" id="season" role="group" aria-label="Time of year"></div>
+   <div class="row"><button id="play" class="ic" aria-label="Play the day"></button><input id="time" type="range" min="300" max="1320" step="15" aria-label="Time of day"></div>
+   <p id="sunp" class="note"></p></details>
+  <section id="card" aria-live="polite" hidden></section>
+  <section id="listbox"><h2 id="lh"></h2><ul id="list"></ul><button id="more" class="link" hidden>Show more</button></section>
+  <footer><p><b>Antony Malfara</b>, Broker. Royal LePage Signature Realty, Brokerage. <a href="https://www.antonymalfara.com/contact" target="_blank" rel="noopener">Contact Antony</a></p>
+  <details><summary>About this map</summary><p>Existing buildings come from the City of Toronto's 3D massing model. Projects come from the City's development applications and building permits, and cover buildings of 5 storeys or more where the City states a height. New buildings include projects still under review, which may change or may not be built.</p>
+  <p>Most new buildings are drawn from the storeys in the application, placed on the lot. They show scale, not the final design, position or facade. The ground is drawn flat, and trees are not shown. Views, shadows and sun hours are estimates for illustration only. Confirm anything you rely on with the City or the builder.</p>
+  <p>Contains information licensed under the <a href="https://open.toronto.ca/open-data-license/" target="_blank" rel="noopener">Open Government Licence - Toronto</a>.</p></details></footer>
+ </div>
+</aside>
+
+<div id="nav"><button id="zin" class="ic" aria-label="Zoom in">+</button><button id="zout" class="ic" aria-label="Zoom out">&minus;</button><button id="north" class="ic" aria-label="Face north"><svg viewBox="0 0 24 24" width="28" height="28"><path id="needle" d="M12 1l5 11H7z" fill="#142548"/><path d="M12 23l5-11H7z" fill="#8fb4dc"/></svg></button></div>
+
+<div id="unit" hidden aria-label="View from the unit">
+ <div class="utop"><div><strong id="uaddr"></strong><span id="uinfo"></span></div><button id="uexit" class="btn">Back to map</button></div>
+ <div class="ubot">
+  <div class="seg two" id="uwhen" role="group" aria-label="Show the view"><button data-v="0">View today</button><button data-v="1">With new buildings</button></div>
+  <div class="ug"><label for="ufl">Floor <output id="ufo"></output></label><input id="ufl" type="range" min="1" max="50" step="1"></div>
+  <div class="ug"><label for="udir">Facing</label><select id="udir"></select></div>
+  <div class="ug"><label for="ut">Time <output id="uto"></output></label><input id="ut" type="range" min="300" max="1320" step="15"></div>
+  <div class="ug"><label for="use">Season</label><select id="use"></select></div>
+  <p id="usun"></p>
+ </div>
+</div>
+<script type="module" src="app.js"></script>
+</body></html>
