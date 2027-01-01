@@ -92,11 +92,11 @@ footer p{margin:6px 0}a{color:#1d4fa3}
 @media(max-width:1000px){#sunbox{right:16px;grid-template-columns:1fr}#nav{bottom:auto;top:16px}}
 @media(max-width:700px){
 .lg{display:none}
-#sunbox{left:0;right:0;bottom:0;max-width:none;border-radius:12px 12px 0 0;padding:6px 10px;gap:4px}
+#sunbox{left:0;right:0;bottom:0;max-width:none;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding:6px 10px;gap:4px}
 .sunt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #sunbox .seg{padding:2px}#sunbox .seg button{font-size:13px;padding:0 2px;min-height:28px}
 #sunbox .row{gap:10px}#play{width:34px;height:34px}#play svg{transform:scale(.8)}#tm{font-size:13.5px;min-width:70px}
-#panel{left:6px;right:6px;top:6px;bottom:auto;width:auto;border-radius:12px;max-height:calc(100% - 238px)}
+#panel{left:0;right:0;top:0;bottom:auto;width:auto;border-radius:0;box-shadow:0 1px 0 var(--line);max-height:calc(100% - 232px)}
 #panel header{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 #panel:has(#sug:not([hidden])){min-height:300px}
 #grab{display:block;position:absolute;z-index:6;top:8px;right:8px;width:70px;height:36px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-weight:600;font-size:13.5px}

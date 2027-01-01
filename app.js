@@ -270,7 +270,7 @@ function streetLabels() {
 }
 const lab = $('labels'), v3 = new THREE.Vector3();
 function htmlLabels() {
-  const W = innerWidth, H = innerHeight, o = [], u = st.unit;
+  const W = $('map').clientWidth, H = $('map').clientHeight, o = [], u = st.unit;
   const put = (x, y, z, h, c, cls = '', pri = 0, go = '') => { v3.set(x, y, -z); const d = v3.distanceTo(cam.position); v3.project(cam); if (v3.z > 1 || Math.abs(v3.x) > .97 || Math.abs(v3.y) > .95) return; o.push({ x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, h, c, cls, go, d: d - pri }); };
   if (st.addr && !u) put(st.addr.x, (st.addr.h || 4) + 6, st.addr.y, esc(st.addr.n), '', 'here', 1e6);
   if (st.future) {
@@ -434,7 +434,7 @@ function wire() {
   // canvas: click a project, or drag to look around in the unit view
   let dn = null; const cv = $('gl');
   cv.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, m: 0 }; fly = null; if (st.unit) cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (!dn) return; dn.m = Math.max(dn.m, Math.hypot(e.clientX - dn.x, e.clientY - dn.y)); const u = st.unit; if (u) { const k = cam.fov * rad / innerHeight; u.yaw -= (e.clientX - dn.lx) * k; u.pitch = Math.max(-1.3, Math.min(1.2, u.pitch + (e.clientY - dn.ly) * k)); dirty = shadowDirty = true; } dn.lx = e.clientX; dn.ly = e.clientY; });
+  cv.addEventListener('pointermove', e => { if (!dn) return; dn.m = Math.max(dn.m, Math.hypot(e.clientX - dn.x, e.clientY - dn.y)); const u = st.unit; if (u) { const k = cam.fov * rad / $('map').clientHeight; u.yaw -= (e.clientX - dn.lx) * k; u.pitch = Math.max(-1.3, Math.min(1.2, u.pitch + (e.clientY - dn.ly) * k)); dirty = shadowDirty = true; } dn.lx = e.clientX; dn.ly = e.clientY; });
   cv.addEventListener('pointerup', e => { const d = dn; dn = null; if (!d || d.m > 6 || st.unit) return; const p = pickAt(e.clientX, e.clientY); if (p) select(p, false); else if (st.sel) { st.sel = null; card(); refresh(); } });
   cv.addEventListener('pointercancel', () => dn = null);
   cv.addEventListener('wheel', e => { if (st.unit) { cam.fov = Math.max(20, Math.min(85, cam.fov + e.deltaY * .03)); cam.updateProjectionMatrix(); dirty = true; e.preventDefault(); } else fly = null; }, { passive: false });
@@ -443,7 +443,7 @@ function wire() {
 function zoom(f) { const d = Math.max(ctl.minDistance, Math.min(ctl.maxDistance, cam.position.distanceTo(ctl.target) * f)), v = cam.position.clone().sub(ctl.target).setLength(d); fly = { t: performance.now(), c: cam.position.clone(), g: ctl.target.clone(), C1: ctl.target.clone().add(v), T1: ctl.target.clone(), ms: 260 }; }
 const rc = new THREE.Raycaster();
 function pickAt(x, y) { // nearest project under the pointer, unless an existing building is in front
-  if (!st.future) return null; rc.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const o = rc.ray.origin, d = rc.ray.direction, hl = Math.hypot(d.x, d.z); if (hl < 1e-4) return null; const ox = o.x, oy = -o.z, dx = d.x / hl, dy = -d.z / hl, s = d.y / hl;
+  if (!st.future) return null; const B = $('gl').getBoundingClientRect(); rc.setFromCamera(new THREE.Vector2((x - B.left) / B.width * 2 - 1, 1 - (y - B.top) / B.height * 2), cam); const o = rc.ray.origin, d = rc.ray.direction, hl = Math.hypot(d.x, d.z); if (hl < 1e-4) return null; const ox = o.x, oy = -o.z, dx = d.x / hl, dy = -d.z / hl, s = d.y / hl;
   const cast = r => { let b = 1e9; for (const [z0, z1, g] of r.t) { const h = hits(g[0], ox, oy, dx, dy); if (inside(g[0], ox, oy)) h.unshift(0); for (let i = 0; i + 1 < h.length; i += 2) { const a = o.y + h[i] * s; if (a >= z0 && a <= z1) b = Math.min(b, h[i]); else if (a > z1 && o.y + h[i + 1] * s <= z1) b = Math.min(b, (z1 - o.y) / s); } } return b; };
   let best = null, bd = 1e9; for (const p of P) if (live(p)) { const t = cast(p.rec); if (t < bd) { bd = t; best = p; } } if (!best) return null;
   for (const b of blocks()) if (b) for (const r of b.recs) { const t = (Math.max(r.x0, Math.min(r.x1, ox + dx * bd)) - ox) * dx + (Math.max(r.y0, Math.min(r.y1, oy + dy * bd)) - oy) * dy; if (t < -60 || r.h < 3) continue; const cx = (r.x0 + r.x1) / 2 - ox, cy = (r.y0 + r.y1) / 2 - oy, al = cx * dx + cy * dy, off = Math.abs(cx * dy - cy * dx), rr = Math.hypot(r.x1 - r.x0, r.y1 - r.y0) / 2; if (al < 0 || al - rr > bd || off > rr) continue; if (!gone(r) && cast(r) < bd - 1) return null; }
@@ -452,7 +452,11 @@ function pickAt(x, y) { // nearest project under the pointer, unless an existing
 
 // ---------------------------------------------------------------- loop: draws only when something changed
 let lastT = 0, moveT = 0; const lastC = new THREE.Vector3(), lastG = new THREE.Vector3();
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; const pad = !phone && w > 700 ? 148 : 0; if (pad) cam.setViewOffset(w, h, st.unit ? 0 : -pad, st.unit ? 0 : 50, w, h); else if (!st.unit && w <= 700) cam.setViewOffset(w, h, 0, ($('sunbox').offsetHeight - Math.min(240, $('panel').offsetHeight)) / 2, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
+function resize() {
+  // On phones the map sits between the controls; everywhere else it fills the frame.
+  const out = innerWidth <= 700 && !st.unit, m = $('map').style, f = $('area').parentElement;
+  m.top = out ? ($('panel').classList.contains('shut') ? $('q').parentElement.offsetHeight : f.offsetTop + f.offsetHeight + 8) + 'px' : ''; m.height = 'auto'; m.bottom = out ? $('sunbox').offsetHeight + 'px' : '';
+  const w = $('map').clientWidth, h = $('map').clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; if (!phone && innerWidth > 700) cam.setViewOffset(w, h, st.unit ? 0 : -148, st.unit ? 0 : 50, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
 function frame(t) {
   requestAnimationFrame(frame); if (!!resize.u !== !!st.unit) resize();
   if (fly) { const k = Math.min(1, (t - fly.t) / fly.ms), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; cam.position.lerpVectors(fly.c, fly.C1, Math.max(0, e)); ctl.target.lerpVectors(fly.g, fly.T1, Math.max(0, e)); if (k >= 1) fly = null; }
