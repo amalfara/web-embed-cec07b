@@ -380,7 +380,7 @@ function card() {
     wirePick((floor, face) => enterUnit({ rec: a.rec, ax: a.x, ay: a.y, name: a.n, floor, face })); c.querySelector('.x').onclick = () => { st.addr = null; $('q').value = ''; drawRing(); card(); side(); dirty = true; };
   }
 }
-function select(p, fly) { st.sel = p; if (!st.on[p.s]) { st.on[p.s] = true; $('c' + p.s).checked = true; side(); } if (!st.future) setFuture(true); card(); refresh(); if (fly) flyTo(p.x, p.y, Math.max(420, p.h * 3.2)); window.__opts(true); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 56 : 8) }); }
+function select(p, fly) { st.sel = p; if (!st.on[p.s]) { st.on[p.s] = true; $('c' + p.s).checked = true; side(); } if (!st.future) setFuture(true); card(); refresh(); if (fly) flyTo(p.x, p.y, Math.max(420, p.h * 3.2)); window.__opts(true); $('drop').scrollTo({ top: 0 }); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 56 : 8) }); }
 let fly = null;
 function flyTo(x, y, d, az = 25, tilt = 52) {
   const pad = phone ? 0 : d * .0; const T1 = new THREE.Vector3(x - pad, 0, -y), a = az * rad, t = tilt * rad, C1 = new THREE.Vector3(x - Math.sin(a) * Math.sin(t) * d, Math.cos(t) * d, -y + Math.cos(a) * Math.sin(t) * d);
@@ -395,7 +395,7 @@ function setArea(v) {
 async function setAddr(n, x, y) {
   st.sel = null; st.shown = 12; st.addr = { n, x, y, rec: null, h: 0 }; drawRing(); side(); flyTo(x, y, 1050); const a = st.addr;
   const k = Math.floor(x / D.T) + '_' + Math.floor(y / D.T); for (let i = 0; i < 80 && have.has(k) && !tiles.get(k)?.ok; i++) { if (!tiles.has(k)) loadTile(k, ...k.split('_').map(Number)); await new Promise(r => setTimeout(r, 100)); }
-  if (st.addr !== a) return; a.rec = hostBuilding(x, y); a.h = a.rec?.h || 0; card(); dirty = true; $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 56 : 8) });
+  if (st.addr !== a) return; a.rec = hostBuilding(x, y); a.h = a.rec?.h || 0; card(); dirty = true; $('drop').scrollTo({ top: 0 }); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 56 : 8) });
 }
 // address search
 const AB = { avenue: 'ave', street: 'st', road: 'rd', boulevard: 'blvd', drive: 'dr', crescent: 'cres', court: 'crt', ct: 'crt', place: 'pl', square: 'sq', terrace: 'ter', circle: 'crcl', gardens: 'gdns', parkway: 'pkwy', trail: 'trl', east: 'e', west: 'w', north: 'n', south: 's', saint: 'st' };
@@ -453,10 +453,11 @@ function pickAt(x, y) { // nearest project under the pointer, unless an existing
 // ---------------------------------------------------------------- loop: draws only when something changed
 let lastT = 0, moveT = 0; const lastC = new THREE.Vector3(), lastG = new THREE.Vector3();
 function resize() {
-  // On phones the map sits between the controls; everywhere else it fills the frame.
-  const out = innerWidth <= 700 && !st.unit, m = $('map').style, f = $('area').parentElement;
-  m.top = out ? ($('panel').classList.contains('shut') ? $('q').parentElement.offsetHeight : f.offsetTop + f.offsetHeight + 8) + 'px' : ''; m.height = 'auto'; m.bottom = out ? $('sunbox').offsetHeight + 'px' : '';
-  const w = $('map').clientWidth, h = $('map').clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; if (!phone && innerWidth > 700) cam.setViewOffset(w, h, st.unit ? 0 : -148, st.unit ? 0 : 50, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
+  // The map sits between the controls. The view from a unit fills the frame.
+  const out = !st.unit, m = $('map').style, f = $('area').parentElement, bar = $('sunbox').offsetHeight;
+  m.top = !out ? '' : (innerWidth > 700 ? $('panel').offsetHeight : $('panel').classList.contains('shut') ? $('q').parentElement.offsetHeight : f.offsetTop + f.offsetHeight + 8) + 'px'; m.height = 'auto'; m.bottom = out ? bar + 'px' : '';
+  if (out) { document.body.style.setProperty('--bar', bar + 'px'); document.body.style.setProperty('--top', m.top); }
+  const w = $('map').clientWidth, h = $('map').clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
 function frame(t) {
   requestAnimationFrame(frame); if (!!resize.u !== !!st.unit) resize();
   if (fly) { const k = Math.min(1, (t - fly.t) / fly.ms), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; cam.position.lerpVectors(fly.c, fly.C1, Math.max(0, e)); ctl.target.lerpVectors(fly.g, fly.T1, Math.max(0, e)); if (k >= 1) fly = null; }
@@ -476,7 +477,7 @@ async function start() {
   ribbons(r, h[0], 0, 0, true, out); addRoads(G, out); G.add(groundMesh(areas(g, h[2], 0, 0, true, 1), MAT.green, -19), groundMesh(areas(w, h[4], 0, 0, true, 1), MAT.water, -17)); scene.add(G);
   tall = new Block(); tall.build(new Int16Array(tl, 4), new Uint32Array(tl, 0, 1)[0], 0, 0, true); scene.add(tall.group);
   STAT.forEach((s, i) => { pm[i] = projMesh(P.filter(p => p.s === i), s.c, PM[i]); scene.add(pm[i]); });
-  wire(); syncWhen(); setSun(); resize(); addEventListener('resize', resize); cam.position.set(-1500, 2600, -4200); setArea(st.area); fly && (cam.position.copy(fly.C1), ctl.target.copy(fly.T1), fly = null); refresh(); $('loading').remove(); requestAnimationFrame(frame);
+  wire(); syncWhen(); setSun(); resize(); addEventListener('resize', resize); new ResizeObserver(() => { const k = $('panel').offsetHeight + '|' + $('sunbox').offsetHeight; if (innerWidth > 700 && !st.unit && k !== resize.k) { resize.k = k; resize(); } }).observe($('panel')); document.fonts?.ready.then(resize); cam.position.set(-1500, 2600, -4200); setArea(st.area); fly && (cam.position.copy(fly.C1), ctl.target.copy(fly.T1), fly = null); refresh(); $('loading').remove(); requestAnimationFrame(frame);
   const a = new URLSearchParams(location.search).get('address'); window.__map = { st, cam, ctl, tiles, P, D, enterUnit, sun, sunMinutes, renderer, setAddr };
   if (a) { $('q').value = a; await suggest(); choose(0); }
 }
