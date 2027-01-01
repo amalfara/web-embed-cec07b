@@ -472,7 +472,7 @@ function frame(t) {
 // ---------------------------------------------------------------- start
 async function start() {
   const [m, b, tl] = await Promise.all([js('main'), gz('base.bin'), gz('tall.bin')]); D = m; P = D.projects; P.forEach((p, i) => { p.i = i; parseProject(p); }); have = new Set(D.tiles.map(t => t.join('_')));
-  const [y, mo, d] = D.updated.split('-'); $('upd').textContent = `City data as of ${MON[mo - 1]} ${+d}, ${y}`;
+  const [y, mo, d] = D.updated.split('-'); $('upd').textContent = `We update this map with City records every month. Last update: ${MON[mo - 1]} ${+d}, ${y}.`;
   const h = new Uint32Array(b, 0, 6); let o = 24; const cut = n => { const r = new Int16Array(b, o, n); o += n * 2; return r; }, r = cut(h[1]), g = cut(h[3]), w = cut(h[5]), G = new THREE.Group(), out = [[], [], [], [], [], []];
   ribbons(r, h[0], 0, 0, true, out); addRoads(G, out); G.add(groundMesh(areas(g, h[2], 0, 0, true, 1), MAT.green, -19), groundMesh(areas(w, h[4], 0, 0, true, 1), MAT.water, -17)); scene.add(G);
   tall = new Block(); tall.build(new Int16Array(tl, 4), new Uint32Array(tl, 0, 1)[0], 0, 0, true); scene.add(tall.group);
