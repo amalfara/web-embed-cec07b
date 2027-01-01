@@ -91,27 +91,30 @@ footer p{margin:6px 0}a{color:#1d4fa3}
 @media(max-width:900px){.ubot{grid-template-columns:1fr 1fr}.ubot .seg,#usun{grid-column:1/-1}}
 @media(max-width:1000px){#sunbox{right:16px;grid-template-columns:1fr}#nav{bottom:auto;top:16px}}
 @media(max-width:700px){
-#sunbox{left:0;right:0;bottom:0;max-width:none;border-radius:14px 14px 0 0;padding:8px 12px;gap:4px}
-#sunbox h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#sunp{font-size:13px;text-align:center}
-#sunbox .seg button{font-size:13.5px;padding:4px 2px;min-height:36px}
-#panel{left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100% - 303px)}
+.lg{display:none}
+#sunbox{left:0;right:0;bottom:0;max-width:none;border-radius:12px 12px 0 0;padding:6px 10px;gap:4px}
+.sunt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#sunbox .seg{padding:2px}#sunbox .seg button{font-size:13px;padding:0 2px;min-height:28px}
+#sunbox .row{gap:10px}#play{width:34px;height:34px}#play svg{transform:scale(.8)}#tm{font-size:13.5px;min-width:70px}
+#panel{left:6px;right:6px;top:6px;bottom:auto;width:auto;border-radius:12px;max-height:calc(100% - 238px)}
 #panel header{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
-#panel:has(#sug:not([hidden])){min-height:330px}
-#grab{display:block;position:absolute;z-index:6;top:10px;right:10px;width:78px;height:44px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:600;font-size:14.5px}
-#body{padding:0 10px 4px}
-.search{position:sticky;top:0;z-index:5;margin:0;padding:10px 86px 8px 0;background:#fff}#q{height:44px}#sug{top:58px;max-height:254px}
-.seg.two button{min-height:36px}
-#stat{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px;margin:8px 0 6px}
+#panel:has(#sug:not([hidden])){min-height:300px}
+#grab{display:block;position:absolute;z-index:6;top:8px;right:8px;width:70px;height:36px;border:0;border-radius:9px;background:var(--navy);color:#fff;font-weight:600;font-size:13.5px}
+#body{padding:0 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-content:start}
+#body>*{grid-column:1/-1}
+.search{position:sticky;top:0;z-index:5;margin:0;padding:8px 77px 6px 0;background:#fff}#q{height:36px;padding:0 10px}#sug{top:48px;max-height:240px}
+#when{padding:2px}.seg.two button{min-height:28px;font-size:13px}#uwhen button{min-height:36px}
+#stat{display:flex;justify-content:space-between;gap:6px;margin:2px 0}
 #stat legend{position:absolute}
-#stat label{display:grid;grid-template-columns:20px 1fr;gap:0 6px;min-height:40px;font-size:clamp(11.5px,3.5vw,13px);line-height:1.3;white-space:nowrap}
-#stat input{width:20px;height:20px;grid-row:1/3}#stat i{color:var(--mut)}
-.fld{margin:0 0 4px}#area{height:42px}
-#listbox{border-top:1px solid var(--line)}#listbox h2{font-size:16.5px;margin:0}
+#stat label{gap:5px;min-height:30px;font-size:clamp(11.2px,3.5vw,12.5px);white-space:nowrap}#stat b{flex:none}
+#stat input{width:18px;height:18px;border-radius:5px}#stat input:checked::after{width:5px;height:9px}#stat i{color:var(--mut)}
+#body>.fld{grid-column:1;grid-row:4;margin:0 0 8px}.fld span{display:none}#area{height:34px;font-size:16px;padding:0 6px;border-radius:9px}
+#listbox{display:contents}
+#body #listbox h2{grid-column:2;grid-row:4;margin:0;font:600 13.5px/1 Inter,sans-serif}#listbox #lt{min-height:34px;height:34px;gap:4px;padding:0 6px 0 10px;border:1.5px solid var(--line);border-radius:9px}
+#card{grid-row:5;margin:0 0 8px}#lb{grid-row:6;grid-column:1/-1;border-top:1px solid var(--line)}footer{grid-row:7;margin-top:0}
 #listbox:has(#lb[hidden])+footer{display:none}
-#card{margin:4px 0 10px}
-#panel.shut #body{padding-bottom:2px}#panel.shut #body>:not(.search){display:none}
-#nav{right:10px;top:auto;bottom:150px;gap:6px}#nav .ic{width:42px;height:42px}
+#panel.shut #body>:not(.search){display:none}#panel.shut .search{padding-bottom:8px}
+#nav{right:8px;top:auto;bottom:92px;gap:6px}#nav .ic{width:38px;height:38px}
 .utop{left:8px;right:8px;top:8px}.ubot{left:8px;right:8px;bottom:8px;padding:10px 12px;gap:4px 14px}
 #usun{font-size:13.5px}.ubot .ug input[type=range]{height:34px}.ubot select{height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

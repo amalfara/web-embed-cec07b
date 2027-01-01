@@ -356,7 +356,7 @@ function side() {
   const S = scope(); near = S.slice(0, 400);
   STAT.forEach((s, i) => $('n' + i).textContent = num(S.filter(p => p.s === i).length));
   const L = S.filter(p => st.on[p.s]), where = st.addr ? `within 500 m of ${st.addr.n}` : st.area === 'all' ? 'across Toronto' : `in ${$('area').selectedOptions[0].textContent}`;
-  $('lh').textContent = `${num(L.length)} project${L.length === 1 ? '' : 's'} ${where}`;
+  $('lh').innerHTML = `${num(L.length)} project${L.length === 1 ? '' : 's'}<span class="lg"> ${esc(where)}</span>`;
   $('list').innerHTML = L.slice(0, st.shown).map(p => `<li><button data-i="${p.i}" style="--c:${STAT[p.s].c}"><span class="dot"></span><b>${esc(p.n || p.a)}</b><i>${p.t[0]} storeys</i><small>${STAT[p.s].n}${p.n && nk(p.n) !== nk(p.a) ? ', ' + esc(p.a) : ''}${st.addr ? `, ${num(p.dist)} m away` : ''}</small></button></li>`).join('') || (st.on.some(Boolean) ? '<li class="note">No projects of 5 storeys or more here.</li>' : '<li class="note">Turn on a status above to see projects.</li>');
   $('more').hidden = L.length <= st.shown;
 }
@@ -380,7 +380,7 @@ function card() {
     wirePick((floor, face) => enterUnit({ rec: a.rec, ax: a.x, ay: a.y, name: a.n, floor, face })); c.querySelector('.x').onclick = () => { st.addr = null; $('q').value = ''; drawRing(); card(); side(); dirty = true; };
   }
 }
-function select(p, fly) { st.sel = p; if (!st.on[p.s]) { st.on[p.s] = true; $('c' + p.s).checked = true; side(); } if (!st.future) setFuture(true); card(); refresh(); if (fly) flyTo(p.x, p.y, Math.max(420, p.h * 3.2)); window.__opts(true); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 66 : 8) }); }
+function select(p, fly) { st.sel = p; if (!st.on[p.s]) { st.on[p.s] = true; $('c' + p.s).checked = true; side(); } if (!st.future) setFuture(true); card(); refresh(); if (fly) flyTo(p.x, p.y, Math.max(420, p.h * 3.2)); window.__opts(true); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 56 : 8) }); }
 let fly = null;
 function flyTo(x, y, d, az = 25, tilt = 52) {
   const pad = phone ? 0 : d * .0; const T1 = new THREE.Vector3(x - pad, 0, -y), a = az * rad, t = tilt * rad, C1 = new THREE.Vector3(x - Math.sin(a) * Math.sin(t) * d, Math.cos(t) * d, -y + Math.cos(a) * Math.sin(t) * d);
@@ -395,7 +395,7 @@ function setArea(v) {
 async function setAddr(n, x, y) {
   st.sel = null; st.shown = 12; st.addr = { n, x, y, rec: null, h: 0 }; drawRing(); side(); flyTo(x, y, 1050); const a = st.addr;
   const k = Math.floor(x / D.T) + '_' + Math.floor(y / D.T); for (let i = 0; i < 80 && have.has(k) && !tiles.get(k)?.ok; i++) { if (!tiles.has(k)) loadTile(k, ...k.split('_').map(Number)); await new Promise(r => setTimeout(r, 100)); }
-  if (st.addr !== a) return; a.rec = hostBuilding(x, y); a.h = a.rec?.h || 0; card(); dirty = true; $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 66 : 8) });
+  if (st.addr !== a) return; a.rec = hostBuilding(x, y); a.h = a.rec?.h || 0; card(); dirty = true; $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 56 : 8) });
 }
 // address search
 const AB = { avenue: 'ave', street: 'st', road: 'rd', boulevard: 'blvd', drive: 'dr', crescent: 'cres', court: 'crt', ct: 'crt', place: 'pl', square: 'sq', terrace: 'ter', circle: 'crcl', gardens: 'gdns', parkway: 'pkwy', trail: 'trl', east: 'e', west: 'w', north: 'n', south: 's', saint: 'st' };
@@ -413,7 +413,7 @@ function showSug(L, msg = '') { sugs = L; cur = L.length ? 0 : -1; const u = $('
 function choose(i) { const s = sugs[i]; if (!s) return; $('q').value = s.t; showSug([]); $('q').blur(); if (s.p) { st.addr = null; drawRing(); side(); select(s.p, true); } else setAddr(s.t, s.x, s.y); }
 
 function wire() {
-  $('stat').insertAdjacentHTML('beforeend', STAT.map((s, i) => `<label style="--c:${s.c}" title="${s.note}"><input type="checkbox" id="c${i}" checked><b>${s.n}</b><i id="n${i}"></i></label>`).join(''));
+  $('stat').insertAdjacentHTML('beforeend', STAT.map((s, i) => `<label style="--c:${s.c}" title="${s.note}"><input type="checkbox" id="c${i}" checked><b>${s.n.replace(" issued", `<span class="lg"> issued</span>`)}</b><i id="n${i}"></i></label>`).join(''));
   STAT.forEach((_, i) => $('c' + i).onchange = e => { st.on[i] = e.target.checked; side(); refresh(); });
   for (const id of ['when', 'uwhen']) $(id).onclick = e => e.target.dataset.v && setFuture(e.target.dataset.v === '1');
   $('season').innerHTML = SEAS.map((s, i) => `<button data-v="${i}">${s[0]}</button>`).join(''); $('season').onclick = e => { if (e.target.dataset.v) { st.season = +e.target.dataset.v; setSun(); } };
