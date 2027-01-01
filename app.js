@@ -380,7 +380,7 @@ function card() {
     wirePick((floor, face) => enterUnit({ rec: a.rec, ax: a.x, ay: a.y, name: a.n, floor, face })); c.querySelector('.x').onclick = () => { st.addr = null; $('q').value = ''; drawRing(); card(); side(); dirty = true; };
   }
 }
-function select(p, fly) { st.sel = p; if (!st.on[p.s]) { st.on[p.s] = true; $('c' + p.s).checked = true; side(); } if (!st.future) setFuture(true); card(); refresh(); if (fly) flyTo(p.x, p.y, Math.max(420, p.h * 3.2)); $('panel').classList.remove('shut'); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - 8 }); }
+function select(p, fly) { st.sel = p; if (!st.on[p.s]) { st.on[p.s] = true; $('c' + p.s).checked = true; side(); } if (!st.future) setFuture(true); card(); refresh(); if (fly) flyTo(p.x, p.y, Math.max(420, p.h * 3.2)); window.__opts(true); $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 66 : 8) }); }
 let fly = null;
 function flyTo(x, y, d, az = 25, tilt = 52) {
   const pad = phone ? 0 : d * .0; const T1 = new THREE.Vector3(x - pad, 0, -y), a = az * rad, t = tilt * rad, C1 = new THREE.Vector3(x - Math.sin(a) * Math.sin(t) * d, Math.cos(t) * d, -y + Math.cos(a) * Math.sin(t) * d);
@@ -395,7 +395,7 @@ function setArea(v) {
 async function setAddr(n, x, y) {
   st.sel = null; st.shown = 12; st.addr = { n, x, y, rec: null, h: 0 }; drawRing(); side(); flyTo(x, y, 1050); const a = st.addr;
   const k = Math.floor(x / D.T) + '_' + Math.floor(y / D.T); for (let i = 0; i < 80 && have.has(k) && !tiles.get(k)?.ok; i++) { if (!tiles.has(k)) loadTile(k, ...k.split('_').map(Number)); await new Promise(r => setTimeout(r, 100)); }
-  if (st.addr !== a) return; a.rec = hostBuilding(x, y); a.h = a.rec?.h || 0; card(); dirty = true; $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - 8 });
+  if (st.addr !== a) return; a.rec = hostBuilding(x, y); a.h = a.rec?.h || 0; card(); dirty = true; $('body').scrollTo({ top: $('card').offsetTop - $('body').offsetTop - (innerWidth <= 700 ? 66 : 8) });
 }
 // address search
 const AB = { avenue: 'ave', street: 'st', road: 'rd', boulevard: 'blvd', drive: 'dr', crescent: 'cres', court: 'crt', ct: 'crt', place: 'pl', square: 'sq', terrace: 'ter', circle: 'crcl', gardens: 'gdns', parkway: 'pkwy', trail: 'trl', east: 'e', west: 'w', north: 'n', south: 's', saint: 'st' };
@@ -428,8 +428,8 @@ function wire() {
   $('sug').onpointerdown = e => { const l = e.target.closest('li[data-i]'); if (l) { e.preventDefault(); choose(+l.dataset.i); } }; $('q').onblur = () => setTimeout(() => showSug([]), 150);
   lab.onclick = e => { const v = e.target.closest('.area')?.dataset.go; if (v) { $('area').value = v; setArea(v); } };
   $('zin').onclick = () => zoom(.62); $('zout').onclick = () => zoom(1.6); $('north').onclick = () => { const d = cam.position.distanceTo(ctl.target); flyTo(ctl.target.x, -ctl.target.z, d, 0, ctl.getPolarAngle() / rad); };
-  const listOpen = v => { $('lb').hidden = !v; $('lt').setAttribute('aria-expanded', String(v)); }; $('lt').onclick = () => listOpen($('lb').hidden); listOpen(innerWidth <= 700);
-  $('grab').onclick = () => { const s = $('panel').classList.toggle('shut'); $('grab').setAttribute('aria-expanded', String(!s)); resize(); };
+  const listOpen = v => { $('lb').hidden = !v; $('lt').setAttribute('aria-expanded', String(v)); }; $('lt').onclick = () => listOpen($('lb').hidden); listOpen(false);
+  const showOpts = v => { $('panel').classList.toggle('shut', !v); $('grab').setAttribute('aria-expanded', String(v)); $('grab').textContent = v ? 'Hide' : 'Options'; resize(); }; $('grab').onclick = () => showOpts($('panel').classList.contains('shut')); window.__opts = showOpts;
   $('udir').innerHTML = dirOpts(135); $('udir').onchange = e => { const u = st.unit; u.face = +e.target.value; u.yaw = u.face * rad; u.pitch = -.05; placeUnit(u); unitText(); }; $('ufl').oninput = e => { st.unit.floor = +e.target.value; placeUnit(st.unit); unitText(); }; $('uexit').onclick = exitUnit; addEventListener('keydown', e => { if (e.key === 'Escape' && st.unit) exitUnit(); });
   // canvas: click a project, or drag to look around in the unit view
   let dn = null; const cv = $('gl');
@@ -452,7 +452,7 @@ function pickAt(x, y) { // nearest project under the pointer, unless an existing
 
 // ---------------------------------------------------------------- loop: draws only when something changed
 let lastT = 0, moveT = 0; const lastC = new THREE.Vector3(), lastG = new THREE.Vector3();
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; const pad = !phone && w > 700 ? 148 : 0; if (pad) cam.setViewOffset(w, h, st.unit ? 0 : -pad, st.unit ? 0 : 50, w, h); else if (!st.unit && w <= 700) cam.setViewOffset(w, h, 0, h * ($('panel').classList.contains('shut') ? .14 : .34), w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; const pad = !phone && w > 700 ? 148 : 0; if (pad) cam.setViewOffset(w, h, st.unit ? 0 : -pad, st.unit ? 0 : 50, w, h); else if (!st.unit && w <= 700) cam.setViewOffset(w, h, 0, ($('sunbox').offsetHeight - Math.min(240, $('panel').offsetHeight)) / 2, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dirty = true; resize.u = st.unit; }
 function frame(t) {
   requestAnimationFrame(frame); if (!!resize.u !== !!st.unit) resize();
   if (fly) { const k = Math.min(1, (t - fly.t) / fly.ms), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; cam.position.lerpVectors(fly.c, fly.C1, Math.max(0, e)); ctl.target.lerpVectors(fly.g, fly.T1, Math.max(0, e)); if (k >= 1) fly = null; }
@@ -466,7 +466,6 @@ function frame(t) {
 
 // ---------------------------------------------------------------- start
 async function start() {
-  if (phone) $('panel').classList.add('shut'), $('grab').setAttribute('aria-expanded', 'false');
   const [m, b, tl] = await Promise.all([js('main'), gz('base.bin'), gz('tall.bin')]); D = m; P = D.projects; P.forEach((p, i) => { p.i = i; parseProject(p); }); have = new Set(D.tiles.map(t => t.join('_')));
   const [y, mo, d] = D.updated.split('-'); $('upd').textContent = `City data as of ${MON[mo - 1]} ${+d}, ${y}`;
   const h = new Uint32Array(b, 0, 6); let o = 24; const cut = n => { const r = new Int16Array(b, o, n); o += n * 2; return r; }, r = cut(h[1]), g = cut(h[3]), w = cut(h[5]), G = new THREE.Group(), out = [[], [], [], [], [], []];
